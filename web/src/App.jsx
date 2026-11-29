@@ -19,7 +19,7 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 
 const VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version || null; } catch { return null; } })();
 
-// The Real-or-mock modal's lines (it replaced the simulation banner). Live is the lab's word for the modal's REAL, and it is still a simulated
+// The Real-or-mock modal's lines (it replaced the long simulation text). Live is the lab's word for the modal's REAL, and it is still a simulated
 // evaluator: only the one Send button reaches a gateway. The modal is rendered once at the root, so it also shows while loading and when the server is down.
 export const MODE_LINES = {
   mock: "Simulated evaluator, not real PingGateway. A small hand-written interpreter, a mock authorization server and a linter, all in this process; no gateway, no tenant, no outbound network.",
@@ -135,7 +135,7 @@ export default function App() {
             : <Shell actions={shellActions} mode={mode} info={info} catalog={catalog} setCatalog={setCatalog} diagram={diagram} tab={tab} theme={theme} present={present} modeNote={modeNote} />}
       </main>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talk} />
-      <ModeModal mode={live ? "real" : "mock"} lines={{ mock: MODE_LINES.mock, real: MODE_LINES.live(info?.modes?.live?.target) }} storageKey="rl-mode" />
+      <ModeModal mode={info ? (live ? "real" : "mock") : null} lines={{ mock: MODE_LINES.mock, real: MODE_LINES.live(info?.modes?.live?.target) }} storageKey="rl-mode" />
     </>
   );
 }

@@ -26,6 +26,7 @@ async function open(hash = "") {
   render(<App />);
   await screen.findByTestId("reset-note"); // the loaded page (the shell bar is there while loading too)
   await waitFor(() => expect(srv.calls.some((c) => c.path === "/api/info")).toBe(true));
+  await screen.findByTestId("mode-modal"); // it opens once /api/info has said which mode this is
   return user;
 }
 const tab = (user, name) => user.click(within(screen.getByRole("navigation", { name: "Lab sections" })).getByRole("link", { name }));
@@ -75,7 +76,7 @@ describe("Live mode in the page", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  it("a server that is already Live shows MOCK until /api/info answers, then REAL", async () => {
+  it("a server that is already Live shows no modal until /api/info answers, then REAL", async () => {
     const keep = globalThis.fetch;
     let release; const held = new Promise((r) => { release = r; });
     globalThis.fetch = async (input, init) => {
@@ -86,7 +87,8 @@ describe("Live mode in the page", () => {
     };
     try {
       render(<App />);
-      expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+      await screen.findByTestId("reset-note");
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
       release();
       await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
       expect(screen.getByTestId("mode-modal")).toHaveTextContent(/Live, but predictions/);

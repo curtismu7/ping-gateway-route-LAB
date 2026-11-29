@@ -17,6 +17,7 @@ async function open(hash = "") {
   render(<App />);
   await screen.findByTestId("reset-note"); // the loaded page (the shell bar is there while loading too)
   await waitFor(() => expect(srv.calls.some((c) => c.path === "/api/routes")).toBe(true));
+  await screen.findByTestId("mode-modal"); // it opens once /api/info has said which mode this is
   return user;
 }
 const tab = (user, name) => user.click(within(screen.getByRole("navigation", { name: "Lab sections" })).getByRole("link", { name }));
@@ -68,19 +69,21 @@ describe("shell", () => {
     expect(document.documentElement.dataset.present).toBe("1");
   });
 
-  it("shows the MOCK modal even when the server cannot be reached", async () => {
+  it("shows no modal when the server cannot be reached: the mode is not known, so neither word is shown", async () => {
     const keep = globalThis.fetch;
     globalThis.fetch = () => Promise.reject(new Error("down"));
     render(<App />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not reach/i);
-    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(BANNER);
+    expect(screen.getByTestId("mode-select")).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     expect(screen.queryByTestId("banner")).toBeNull();
     globalThis.fetch = keep;
   });
 
   it("arrow keys move between the page pills; theme and present toggle document attributes", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard: dismiss it first
     screen.getByRole("link", { name: "Routes" }).focus();
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("link", { name: "Request simulator" })).toHaveAttribute("aria-current", "page"));
@@ -162,6 +165,7 @@ describe("mode toggle and presenter mode", () => {
 
   it("P toggles presenter mode and Esc leaves it; the mode toggle stays; typing in a field does not toggle it", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard: dismiss it first
     expect(document.documentElement.dataset.present).toBeUndefined();
     await user.keyboard("p");
     expect(document.documentElement.dataset.present).toBe("1");
