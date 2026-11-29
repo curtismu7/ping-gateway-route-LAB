@@ -113,7 +113,7 @@ The app answers `GET /api/health` with `demo-health/1`. **Reset lab** in the hea
 
 ### API
 
-`GET /api/health`, `GET /api/info`, `GET /api/live/experiments`, `POST /api/live/send` (refused unless Live is on), `GET /api/diagram`, `GET /api/catalog`, `GET /api/rules`, `GET/PUT /api/routes`, `PUT /api/routes/:name/condition`, `POST /api/condition`, `POST /api/match`, `POST /api/handle`, `POST /api/lint/www-authenticate`, `POST /api/lint/metadata`, `POST /api/as/issue`, `POST /api/as/introspect`, `POST /api/clock/advance`, `POST /api/run`, `POST /api/run-all`, `POST /api/reset`.
+`GET /api/health`, `GET /api/info`, `GET /api/live/experiments`, `POST /api/live/send` (403 unless Live is allowed, 409 `mock_mode` while the page is in Mock), `GET /api/diagram`, `GET /api/catalog`, `GET /api/rules`, `GET/PUT /api/routes`, `PUT /api/routes/:name/condition`, `POST /api/condition`, `POST /api/match`, `POST /api/handle`, `POST /api/lint/www-authenticate`, `POST /api/lint/metadata`, `POST /api/as/issue`, `POST /api/as/introspect`, `POST /api/clock/advance`, `POST /api/run`, `POST /api/run-all`, `POST /api/reset`.
 
 The diagram is `diagram-studio/1` data (`server/diagrams/request-path.json`) loaded by name from `GET /api/diagram?name=request-path` and checked with a copy of the studio validator; the page draws what the data says.
 

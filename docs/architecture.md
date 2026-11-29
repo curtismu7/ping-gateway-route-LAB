@@ -49,7 +49,7 @@ A condition that cannot be parsed makes its route **not loaded** (the documented
 
 ## A Live send
 
-`POST /api/live/send` with `{ request, confirm: true }`: refused (403) unless `live.js` says Live is allowed; then `validateLiveRequest` (allow-lists), the rate limit and the one-at-a-time lock; the **prediction** is made first, with no network, by the same `handleRequest` the simulator tab uses; then `sendLive` resolves the target, opens a netguard permit for the one verified address and port, makes the request, and returns a sanitised answer; `compare` scores status and challenge presence (and the empty body of a predicted bare 404). A failure is a 502 with a fixed code and the prediction still shown.
+`POST /api/live/send` with `{ request, confirm: true }`: refused (403) unless `live.js` says Live is allowed, and refused (409 `mock_mode`) while the current mode is Mock, both before anything else runs; then `validateLiveRequest` (allow-lists), the rate limit and the one-at-a-time lock; the **prediction** is made first, with no network, by the same `handleRequest` the simulator tab uses; then `sendLive` resolves the target, opens a netguard permit for the one verified address and port, makes the request, and returns a sanitised answer; `compare` scores status and challenge presence (and the empty body of a predicted bare 404). A failure is a 502 with a fixed code and the prediction still shown.
 
 ## Route files
 

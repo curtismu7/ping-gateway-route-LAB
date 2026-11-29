@@ -16,7 +16,7 @@
 
 ## What this build does not do
 
-- **Mock mode never contacts anything.** A runtime guard refuses every non-loopback socket, DNS lookup, fetch, UDP send and UDP connect, and the doctor proves it by trying (7 attempts, all refused). A test configures Live against a fake gateway, drives every Mock endpoint and asserts the gateway saw zero requests.
+- **Mock mode never contacts anything.** A runtime guard refuses every non-loopback socket, DNS lookup, fetch, UDP send and UDP connect, and the doctor proves it by trying (7 attempts, all refused). A test configures Live against a fake gateway, drives every Mock endpoint and asserts the gateway saw zero requests; `POST /api/live/send` itself answers 409 `mock_mode` in Mock, before any permit or connection (tested with the real netguard: zero attempts, zero requests).
 - **Live mode can reach ONE origin, on this machine.** It is off by default and needs `ROUTE_LAB_LIVE=1` plus `ROUTE_LAB_LIVE_TARGET` in the shared settings file, a confirm tick on every page load, and a loopback bind. What it can and cannot do:
 
 | Guard | Detail |
