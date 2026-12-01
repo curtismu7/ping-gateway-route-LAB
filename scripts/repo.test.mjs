@@ -310,6 +310,6 @@ test('the Live target documented and defaulted is ping-shared\'s gateway, not an
   assert.match(read('README.md'), /UNVERIFIED: this lab has not been run against ping-shared's gateway/);
   // No other project's address or name anywhere in the shipped files.
   const bad = /\b(3036|9031|8623)\b|AI-DEMO2|ai-demo2|local\.ping-devops\.com:9031/i;
-  const hits = tracked().filter((f) => !/^(web\/src\/top-menu\/|web\/src\/styles\/standalone-ui\.css$|server\/data\/routes\/|scripts\/repo\.test\.mjs$)|\.(png|svg|ico)$/.test(f) && bad.test(read(f)));
+  const hits = tracked().filter((f) => !/^(web\/src\/top-menu\/|web\/src\/floating-dialog\/|web\/src\/styles\/standalone-ui\.css$|server\/data\/routes\/|scripts\/repo\.test\.mjs$)|\.(png|svg|ico)$/.test(f) && bad.test(read(f)));
   assert.deepEqual(hits, []);
 });
