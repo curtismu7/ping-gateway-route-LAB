@@ -1,5 +1,6 @@
 // Live mode: when it is allowed, and the one operation it offers (send the composed request to the real local gateway and set the
-// answer beside the simulator's prediction). Off by default. Mock mode never reaches this file's network code.
+// answer beside the simulator's prediction). Off by default. The only caller is POST /api/live/send in app.js, which answers 403 when Live is not allowed and 409 mock_mode when
+// the page is in Mock, both before send() runs, so Mock mode never reaches this file's network code.
 //
 // Live is allowed only when ALL of these hold (each refusal has its own fixed reason; none echoes a configured value):
 //   - ROUTE_LAB_LIVE is exactly "1" (from the process environment or the shared settings file ~/Development/.env);

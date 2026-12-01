@@ -10,7 +10,9 @@ import { LIVE_EXPERIMENTS, experimentProblems } from '../src/liveExperiments.js'
 import { post, rawHttp, withServer } from './helpers.js';
 import { closedPort, startFakeGateway } from './fakeGateway.js';
 
-const envFor = (gw, extra = {}) => ({ ROUTE_LAB_LIVE: '1', ROUTE_LAB_LIVE_TARGET: gw.origin, ...extra });
+// ROUTE_LAB_MODE=live: the page is in Live, the mode in which POST /api/live/send is allowed (without it the lab is in Mock: 409 mock_mode).
+const envFor = (gw, extra = {}) => ({ ROUTE_LAB_LIVE: '1', ROUTE_LAB_LIVE_TARGET: gw.origin, ROUTE_LAB_MODE: 'live', ...extra });
+const mockEnvFor = (gw) => ({ ROUTE_LAB_LIVE: '1', ROUTE_LAB_LIVE_TARGET: gw.origin });
 async function withLive(fn, { env, live: liveOpts = {}, gatewayOpts } = {}) {
   const g = installNetguard(); const gw = await startFakeGateway(gatewayOpts);
   try {
@@ -77,8 +79,29 @@ test('Live configured but the page in Mock: the mock endpoints still make no net
     for (const p of ['/api/match', '/api/handle']) await post(base, p, { request: { url: '/mcp/x', headers: { Authorization: 'Bearer mock-tok-0123456789abcdef01234567' } } });
     await post(base, '/api/run-all', {}); await post(base, '/api/run', { scenario: 'S03' });
     await post(base, '/api/as/issue', { scope: 'a' }); await rawHttp(`${base}/api/health`); await rawHttp(`${base}/api/info`);
+    assert.equal((await send(base, { url: '/health' })).status, 409, 'and so is the one Live endpoint');
     assert.equal(gw.seen.length, 0, 'not one request reached the configured gateway'); assert.deepEqual(g.attempts, []); assert.equal(activePermits(), 0);
-  });
+  }, { env: mockEnvFor });
+});
+
+test('Live allowed in the environment but the page in Mock: POST /api/live/send answers 409 mock_mode, with zero attempts, no permit and zero requests at the gateway; Live works after the switch and is closed again after switching back', async () => {
+  await withLive(async ({ base, gw, g }) => {
+    const mode = json(await rawHttp(`${base}/api/info`)); assert.equal(mode.mode, 'mock'); assert.equal(mode.realAvailable, true);
+    for (const body of [{ request: { url: '/health' }, confirm: true }, { request: { url: '/health' } }, {}]) {
+      const r = await post(base, '/api/live/send', body);
+      assert.equal(r.status, 409, r.text); assert.equal(json(r).error, 'mock_mode');
+    }
+    assert.equal(gw.seen.length, 0, 'not one request reached the gateway'); assert.deepEqual(g.attempts, []); assert.equal(activePermits(), 0);
+
+    assert.equal((await post(base, '/api/mode', { source: 'real' })).status, 200);
+    const ok = await send(base, { url: '/health' });
+    assert.equal(ok.status, 200); assert.equal(json(ok).live, true); assert.equal(gw.seen.length, 1);
+
+    assert.equal((await post(base, '/api/mode', { source: 'mock' })).status, 200);
+    const again = await send(base, { url: '/health' });
+    assert.equal(again.status, 409); assert.equal(json(again).error, 'mock_mode');
+    assert.equal(gw.seen.length, 1, 'no new request after switching back to Mock'); assert.equal(activePermits(), 0);
+  }, { env: mockEnvFor });
 });
 
 test('POST /api/live/send: needs confirm, validates, sends, and sets the answer beside the prediction', async () => {
@@ -126,7 +149,7 @@ test('a gateway that cannot be reached is a 502 with a fixed code, the predictio
     assert.equal(r.status, 502); const j = json(r);
     assert.equal(j.error, 'live_failed'); assert.equal(j.code, 'connection_refused'); assert.equal(j.predicted.status, 200); assert.ok(!j.message.includes(String(dead)));
     assert.equal(activePermits(), 0);
-  }, { env: () => ({ ROUTE_LAB_LIVE: '1', ROUTE_LAB_LIVE_TARGET: `https://127.0.0.1:${dead}` }) });
+  }, { env: () => ({ ROUTE_LAB_LIVE: '1', ROUTE_LAB_MODE: 'live', ROUTE_LAB_LIVE_TARGET: `https://127.0.0.1:${dead}` }) });
 });
 
 test('rate limit: ten sends per window, then 429 with Retry-After; refused requests do not count; Reset does not clear it; the window slides', async () => {

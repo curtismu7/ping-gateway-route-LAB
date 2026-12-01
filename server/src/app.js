@@ -14,6 +14,7 @@ import { createClock, createMockAS, handleRequest } from './introspect.js';
 import { lintWwwAuthenticate, lintMetadata, RULES, WWW_LIMITS } from './wwwauth.js';
 import { runScenario, runAll, seedDefinitions } from './runner.js';
 import { SCENARIOS, VERTICALS, getScenario, getVertical, storyCorpus, renderScenario } from './stories.js';
+import { talkTrackRows } from './talkTrack.js';
 import { newTraceparent, childTraceparent } from './trace.js';
 import { modeInfo } from './config.js';
 import { createLive } from './live.js';
@@ -74,6 +75,8 @@ export function createApp({ live = createLive(), health = createHealth({ runtime
     res.json(modeView());
   });
 
+  api.get('/talk', (req, res) => { const v = req.query.vertical && VERTICALS.some((x) => x.id === req.query.vertical) ? req.query.vertical : undefined; res.json({ talkTrack: talkTrackRows(v) }); });
+
   api.get('/catalog', (req, res) => {
     const v = getVertical(req.query.vertical || VERTICALS[0].id);
     if (!v) return bad(res, 'unknown vertical');
@@ -89,10 +92,12 @@ export function createApp({ live = createLive(), health = createHealth({ runtime
   // The mode the page opens in (Mock unless Live was asked for AND is allowed; otherwise the reason), the Live limits and the diagram names.
   api.get('/info', (_req, res) => res.json({ simulated: true, label: SIMULATED_LABEL, ...modeInfo(live.env, live.status()), mode: effMode(), ...modeView(), live: { limits: { ...LIVE_LIMITS }, methods: METHOD_ALLOW, requestHeaders: REQUEST_HEADER_ALLOW, responseHeaders: RESPONSE_HEADER_ALLOW }, diagrams: DIAGRAM_NAMES }));
   api.get('/live/experiments', (_req, res) => res.json({ experiments: LIVE_EXPERIMENTS }));
-  // Live: send the composed request to the one configured loopback gateway and compare. Refused unless Live is on; needs confirm:true.
+  // Live: send the composed request to the one configured loopback gateway and compare. Refused unless Live is on AND the page is in
+  // Live (the current mode, not just the environment: 409 mock_mode before anything else happens); needs confirm:true.
   api.post('/live/send', async (req, res) => {
     const { request, confirm } = req.body || {};
     if (!live.status().enabled) return res.status(403).json({ error: 'live_disabled', message: live.status().reason });
+    if (effMode() !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'The page is in Mock, so nothing is sent to a gateway. Switch to Live to send.' });
     if (confirm !== true) return bad(res, 'confirm must be true: this sends the request to the real gateway');
     let r;
     try { r = await live.send({ request, world }); } catch { r = { status: 500, body: { error: 'server_error' } }; } // nothing the request carried is logged or echoed

@@ -3,7 +3,7 @@
    Outcomes are green, amber and red (status tokens), always with a word beside the colour. */
 :root[data-present="1"] body { font-size: 20px; }
 :root[data-present="1"] [data-admin-only] { display: none; }
-/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 1100px column; the simulation banner is its first child. */
+/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 1100px column. */
 .page { max-width: 2200px; margin: 0 auto; padding: 4px 0 2rem; }
 h2 { margin: 0.5rem 0 0.25rem; font-size: 1.6rem; }
 h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
@@ -18,7 +18,7 @@ code { font-size: 0.85rem; overflow-wrap: anywhere; }
 .shell-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 -16px; padding: 10px 20px;
   background: var(--box-dark); color: var(--on-box); border-bottom: 3px solid transparent; border-image: var(--accent-gradient) 1; }
 .shell-bar h1 { margin: 0; color: var(--on-box); font-size: 1.2rem; }
-.shell-brand { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.shell-brand  { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .shell-logo { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 4px; background: var(--accent-gradient); color: var(--on-accent); font: 800 0.8rem var(--font-mono); letter-spacing: 0.08em; }
 .shell-badge { padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; background: var(--accent-gradient); color: var(--on-accent); font: 700 0.7rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .shell-badge--real { background: var(--surface-2); color: var(--status-warn); border-color: var(--status-warn); }
@@ -29,7 +29,6 @@ code { font-size: 0.85rem; overflow-wrap: anywhere; }
 .shell-bar .shell-right { margin-left: auto; } /* TopMenu renders .top-menu.shell-right; its own layout stays */
 .shell-bar .mode-toggle__chip { color: var(--on-box); } /* the lab's mode chip rides the dark bar: --muted is under 3:1 there in the light theme */
 
-.banner { position: sticky; top: 0; z-index: 5; }
 html { font-size: var(--fs, 16px); }
 .inline { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); }
 
@@ -43,7 +42,14 @@ html { font-size: var(--fs, 16px); }
 .alert { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--accent-soft); color: var(--danger-text); border: 1px solid var(--danger-text); }
 .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.25rem; }
 .controls label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: var(--muted); min-width: 0; max-width: 100%; }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.step-num { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border-radius: 999px;
+  background: var(--accent-gradient); color: var(--on-accent); font: 700 0.75rem var(--font-mono);
+  margin-right: 0.5em; vertical-align: 2px; }
+h2[data-n]::before { content: attr(data-n); display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem;
+  border-radius: 999px; background: var(--accent-gradient); color: var(--on-accent); font: 700 0.75rem var(--font-mono);
+  margin-right: 0.5em; vertical-align: 2px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 .field { display: flex; flex-direction: column; gap: 0.15rem; margin-bottom: 0.6rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
 .field input, .field select, .field textarea { width: 100%; font-family: var(--font-mono); font-size: 0.9rem; }
 .check { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; font-size: 0.9rem; }
@@ -136,7 +142,6 @@ main:focus:not(:focus-visible) { outline: 0; } /* the skip link focuses <main>; 
   .claims, .claims tbody, .claims tr, .claims th, .claims td { display: block; width: 100%; }
   .claims th[scope=row] { border-bottom: 0; padding-bottom: 0; }
   .claims { font-size: 0.85rem; }
-  .banner { position: static; }
   .shell-bar { gap: 10px; padding: 10px 16px; }
   .shell-bar h1 { font-size: 1.1rem; }
   .shell-nav { order: 3; flex-basis: 100%; }
